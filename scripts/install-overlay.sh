@@ -15,13 +15,21 @@ mkdir -p \
   "$ROOTFS/etc/modprobe.d" \
   "$ROOTFS/etc/udev/rules.d" \
   "$ROOTFS/etc/X11/xorg.conf.d" \
-  "$ROOTFS/usr/local/sbin" \
   "$ROOTFS/usr/local/bin" \
   "$ROOTFS/lib/firmware" \
   "$ROOTFS/lib/modules"
+# Fedora 42+ merges /usr/local/sbin -> bin as a symlink; only mkdir if absent
+[ -e "$ROOTFS/usr/local/sbin" ] || mkdir -p "$ROOTFS/usr/local/sbin"
 
-cp -a "$REPO_DIR/overlay/common/." "$ROOTFS/"
-chmod 0755 "$ROOTFS/usr/local/sbin/"*.sh "$ROOTFS/usr/local/bin/"*.py "$ROOTFS/etc/profile.d/tanzanite.sh"
+# Copy files directly so distro symlinks (e.g. /usr/local/sbin -> bin on Fedora) are preserved!
+cp -f "$REPO_DIR/overlay/common/etc/environment.d/"* "$ROOTFS/etc/environment.d/"
+cp -f "$REPO_DIR/overlay/common/etc/profile.d/"* "$ROOTFS/etc/profile.d/"
+cp -f "$REPO_DIR/overlay/common/etc/modprobe.d/"* "$ROOTFS/etc/modprobe.d/"
+cp -f "$REPO_DIR/overlay/common/etc/udev/rules.d/"* "$ROOTFS/etc/udev/rules.d/"
+cp -f "$REPO_DIR/overlay/common/etc/X11/xorg.conf.d/"* "$ROOTFS/etc/X11/xorg.conf.d/"
+cp -f "$REPO_DIR/overlay/common/usr/local/sbin/"* "$ROOTFS/usr/local/sbin/"
+cp -f "$REPO_DIR/overlay/common/usr/local/bin/"* "$ROOTFS/usr/local/bin/"
+chmod 0755 "$ROOTFS/usr/local/sbin/"tanzanite-*.sh "$ROOTFS/usr/local/bin/tanzanite-powerkey.py" "$ROOTFS/etc/profile.d/tanzanite.sh"
 
 # Hostname & hosts
 HOSTNAME="tanzanite-${DISTRO}"

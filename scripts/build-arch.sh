@@ -9,6 +9,10 @@ curl -fSL "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz" -o 
 bsdtar -xpf /tmp/alarm-aarch64.tar.gz -C "$ROOTFS"
 rm -f /tmp/alarm-aarch64.tar.gz
 
+# Disable CheckSpace inside chroot and bind-mount ROOTFS so pacman sees the mountpoint
+sed -i 's/^CheckSpace/#CheckSpace/' "$ROOTFS/etc/pacman.conf"
+mount --bind "$ROOTFS" "$ROOTFS"
+
 # Prepare chroot mounts & DNS
 rm -f "$ROOTFS/etc/resolv.conf"
 cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
@@ -18,15 +22,15 @@ mount -t proc proc "$ROOTFS/proc"
 mount -t sysfs sysfs "$ROOTFS/sys"
 
 cleanup() {
-  umount -lf "$ROOTFS/dev/pts" "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" 2>/dev/null || true
+  umount -lf "$ROOTFS/dev/pts" "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS" 2>/dev/null || true
 }
 trap cleanup EXIT
 
 chroot "$ROOTFS" /bin/bash -euxo pipefail <<CHROOT
 pacman-key --init
 pacman-key --populate archlinuxarm
-# Remove stock ALARM kernel so our tanzanite 6.12 kernel modules are never overwritten
-pacman -Rns --noconfirm linux-aarch64 uboot-raspberrypi 2>/dev/null || pacman -Rdd --noconfirm linux-aarch64 2>/dev/null || true
+# Remove stock ALARM kernel & bulky desktop GPU firmwares (AMD/Nvidia/Intel) unused on MT6789
+pacman -Rdd --noconfirm linux-aarch64 linux-firmware 2>/dev/null || pacman -Rdd --noconfirm linux-aarch64 2>/dev/null || true
 pacman -Syu --noconfirm
 
 pacman -S --noconfirm --needed \
