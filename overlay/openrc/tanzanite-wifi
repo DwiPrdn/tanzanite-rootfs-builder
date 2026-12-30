@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+description="Tanzanite MT6789 CONNSYS Wi-Fi & Bluetooth Bring-Up"
+
+depend() {
+    need localmount
+    before networkmanager wpa_supplicant
+}
+
+start() {
+    ebegin "Starting Tanzanite MT6789 Wi-Fi/BT"
+    /usr/local/sbin/tanzanite-wifi-init.sh
+    eend $?
+}

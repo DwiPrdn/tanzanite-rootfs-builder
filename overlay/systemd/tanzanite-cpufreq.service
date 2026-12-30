@@ -1,0 +1,10 @@
+[Unit]
+Description=Unlock MT6789 dynamic CPUFreq min frequency
+After=systemd-udevd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tanzanite-cpufreq.sh
+
+[Install]
+WantedBy=multi-user.target

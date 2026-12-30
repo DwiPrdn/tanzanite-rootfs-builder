@@ -1,0 +1,10 @@
+#!/sbin/openrc-run
+description="Tanzanite Phone-Style Power Key AMOLED Screen Toggle"
+command="/usr/bin/python3"
+command_args="/usr/local/bin/tanzanite-powerkey.py"
+command_background="yes"
+pidfile="/run/${RC_SVCNAME}.pid"
+
+depend() {
+    need localmount
+}

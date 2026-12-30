@@ -1,0 +1,17 @@
+[Unit]
+Description=MediaTek MT6789 VCU Hardware Video Codec Daemon (if user-installed in /opt/mtk-vcu)
+Requires=mtk-vcodec-load.service
+After=mtk-vcodec-load.service
+ConditionPathExists=/opt/mtk-vcu/vendor/bin/v3avpud-64b
+
+[Service]
+Type=simple
+RootDirectory=/opt/mtk-vcu
+BindPaths=/dev /proc /sys
+Environment=LD_LIBRARY_PATH=/vendor/lib64/mt6789:/vendor/lib64:/system/lib64:/apex/com.android.runtime/lib64:/apex/com.android.runtime/lib64/bionic
+ExecStart=/vendor/bin/v3avpud-64b -f
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

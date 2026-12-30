@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+description="Tanzanite MT6789/MT6366 Stereo Speaker Gain Fix"
+
+depend() {
+    need localmount
+}
+
+start() {
+    ebegin "Applying Tanzanite stereo speaker ALSA gain"
+    /usr/local/sbin/tanzanite-audio-init.sh
+    eend $?
+}

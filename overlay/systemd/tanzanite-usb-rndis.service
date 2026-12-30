@@ -1,0 +1,12 @@
+[Unit]
+Description=Tanzanite USB RNDIS Networking (10.15.19.82)
+After=local-fs.target
+Before=ssh.service sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/tanzanite-usb-rndis.sh
+
+[Install]
+WantedBy=multi-user.target

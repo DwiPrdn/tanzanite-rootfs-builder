@@ -1,0 +1,100 @@
+name: Build Tanzanite Linux Rootfs (ARM64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: "Linux distribution"
+        type: choice
+        required: true
+        default: arch
+        options:
+          - arch
+          - fedora
+          - ubuntu
+          - debian
+          - alpine
+      desktop:
+        description: "Desktop environment"
+        type: choice
+        required: true
+        default: xfce
+        options:
+          - xfce
+          - kde
+          - gnome
+          - hyprland
+          - minimal
+      release_version:
+        description: "Optional release tag (Fedora: 42, Ubuntu: noble/resolute, Debian: trixie/sid)"
+        type: string
+        required: false
+        default: ""
+
+jobs:
+  build-rootfs:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout tanzanite-rootfs-builder
+        uses: actions/checkout@v4
+
+      - name: Install native ARM64 bootstrap tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap libarchive-tools zstd curl ca-certificates tar
+
+      - name: Build ${{ inputs.distro }} (${{ inputs.desktop }}) ARM64 rootfs
+        run: |
+          set -euo pipefail
+          chmod +x scripts/*.sh
+          ROOTFS="/tmp/tanzanite-rootfs"
+          sudo rm -rf "$ROOTFS"
+          sudo mkdir -p "$ROOTFS"
+
+          case "${{ inputs.distro }}" in
+            arch)
+              sudo bash scripts/build-arch.sh "$ROOTFS" "${{ inputs.desktop }}"
+              ;;
+            fedora)
+              VER="${{ inputs.release_version }}"
+              sudo bash scripts/build-fedora.sh "$ROOTFS" "${{ inputs.desktop }}" "${VER:-42}"
+              ;;
+            ubuntu)
+              VER="${{ inputs.release_version }}"
+              sudo bash scripts/build-ubuntu.sh "$ROOTFS" "${{ inputs.desktop }}" "${VER:-noble}"
+              ;;
+            debian)
+              VER="${{ inputs.release_version }}"
+              sudo bash scripts/build-debian.sh "$ROOTFS" "${{ inputs.desktop }}" "${VER:-trixie}"
+              ;;
+            alpine)
+              sudo bash scripts/build-alpine.sh "$ROOTFS" "${{ inputs.desktop }}"
+              ;;
+            *)
+              echo "Unsupported distro: ${{ inputs.distro }}" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Apply Tanzanite MT6789 hardware overlay (auto systemd/OpenRC)
+        run: |
+          sudo bash scripts/install-overlay.sh "/tmp/tanzanite-rootfs" "${{ inputs.distro }}" "${{ inputs.desktop }}"
+
+      - name: Pack rootfs tarball (.tar.zst)
+        run: |
+          mkdir -p out
+          OUT="out/tanzanite-${{ inputs.distro }}-${{ inputs.desktop }}-arm64.tar.zst"
+          sudo tar --numeric-owner -C /tmp/tanzanite-rootfs -cf - . | zstd -T0 -9 -o "$OUT"
+          ls -lh "$OUT"
+          sha256sum "$OUT" > "${OUT}.sha256"
+          cat "${OUT}.sha256"
+
+      - name: Upload rootfs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanzanite-${{ inputs.distro }}-${{ inputs.desktop }}-arm64
+          path: out/*
+          retention-days: 14

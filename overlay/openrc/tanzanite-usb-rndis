@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+description="Tanzanite USB RNDIS Networking (10.15.19.82)"
+
+depend() {
+    need localmount
+    before sshd
+}
+
+start() {
+    ebegin "Starting Tanzanite USB RNDIS gadget"
+    /usr/local/sbin/tanzanite-usb-rndis.sh
+    eend $?
+}

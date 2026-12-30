@@ -1,0 +1,12 @@
+[Unit]
+Description=Tanzanite MT6789 CONNSYS Wi-Fi & Bluetooth Bring-Up
+After=local-fs.target systemd-modules-load.service
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/tanzanite-wifi-init.sh
+
+[Install]
+WantedBy=multi-user.target

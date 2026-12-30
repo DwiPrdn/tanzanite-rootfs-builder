@@ -1,0 +1,12 @@
+[Unit]
+Description=Tanzanite Phone-Style Power Key AMOLED Screen Toggle
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/tanzanite-powerkey.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Load MediaTek MT6789 VCODEC kernel modules in safe order
+After=local-fs.target systemd-udevd.service
+Before=mtk-vpud.service
+ConditionPathExists=/opt/mtk-vcu/vendor/bin/v3avpud-64b
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'K=/lib/modules/$(uname -r)/extra; for m in mtk-vcodec-common mtk-vcu mtk-vcodec-dec mtk-vcodec-enc; do [ -f "$K/$m.ko" ] && insmod "$K/$m.ko" 2>/dev/null || true; done'
+
+[Install]
+WantedBy=multi-user.target

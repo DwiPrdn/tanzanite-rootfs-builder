@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+description="Unlock MT6789 dynamic CPUFreq min frequency"
+
+depend() {
+    need localmount
+}
+
+start() {
+    ebegin "Unlocking MT6789 CPUFreq scaling"
+    /usr/local/sbin/tanzanite-cpufreq.sh
+    eend $?
+}

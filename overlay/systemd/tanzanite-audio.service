@@ -1,0 +1,11 @@
+[Unit]
+Description=Tanzanite MT6789/MT6366 Stereo Speaker Gain Fix
+After=sound.target multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/tanzanite-audio-init.sh
+
+[Install]
+WantedBy=multi-user.target
