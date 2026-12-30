@@ -29,18 +29,18 @@ trap cleanup EXIT
 chroot "$ROOTFS" /bin/bash -euxo pipefail <<CHROOT
 pacman-key --init
 pacman-key --populate archlinuxarm
-# Remove stock ALARM kernel & bulky desktop GPU firmwares (AMD/Nvidia/Intel) unused on MT6789
-pacman -Rdd --noconfirm linux-aarch64 linux-firmware 2>/dev/null || pacman -Rdd --noconfirm linux-aarch64 2>/dev/null || true
+# Remove stock ALARM kernel & bulky desktop GPU/NIC firmware packages unused on MT6789
+pacman -Qq | grep -E '^linux-aarch64|^linux-firmware' | xargs -r pacman -Rdd --noconfirm || true
 pacman -Syu --noconfirm
 
 pacman -S --noconfirm --needed \
-  base-devel sudo openssh networkmanager python alsa-utils pipewire pipewire-alsa pipewire-pulse wireplumber \
-  mesa vulkan-panfrost fastfetch nano vim git curl iproute2 iputils htop ttf-dejavu noto-fonts
+  sudo openssh networkmanager python alsa-utils pipewire pipewire-alsa pipewire-pulse wireplumber \
+  mesa vulkan-panfrost fastfetch nano git curl iproute2 iputils htop ttf-dejavu
 
 case "$DESKTOP" in
   xfce)
     pacman -S --noconfirm --needed \
-      xorg-server xorg-xinit xf86-input-libinput xfce4 xfce4-goodies lightdm lightdm-gtk-greeter \
+      xorg-server xorg-xinit xf86-input-libinput xfce4 xfce4-terminal lightdm lightdm-gtk-greeter \
       network-manager-applet pavucontrol mpv firefox
     systemctl enable lightdm.service
     ;;
